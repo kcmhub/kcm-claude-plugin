@@ -1,0 +1,115 @@
+# KCM plugin for Claude Code
+
+Connect Claude Code to your [KCM](https://kcmhub.io) instance (Kafka Cluster Manager) and ask it to review a Kafka
+cluster, explain a lagging consumer group, diagnose a failed connector or audit topics.
+
+Everything is **read only**. The plugin uses the MCP server built into KCM: Claude sees what the rights of your KCM
+token allow, no tool changes anything, and no tool returns the content of Kafka messages.
+
+| Skill | What it does |
+|---|---|
+| `/kcm:cluster-review [cluster]` | Health review of one cluster: brokers, replication, risky topics, consumer groups, connectors. Prioritized findings with suggested actions |
+| `/kcm:lag-triage [group] [cluster]` | One consumer group: stuck, too slow, growing, stopped, close to losing messages or catching up, and what to check next |
+| `/kcm:connector-triage [connector] [cluster]` | A failed connector or task: root error, consumer group and topics behind it, likely causes, safe way back |
+| `/kcm:topic-audit [cluster] [prefix]` | Topics of a cluster or prefix: durability, retention, partitions, schemas, consumers, naming and hygiene |
+
+You can also simply ask in your own words: Claude picks the skill that fits.
+
+## Prerequisites
+
+- **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server.
+- The **MCP server turned on** in KCM (it is by default): Settings > System > General, `mcp.server.enabled`.
+- A **service account token**, read only (see below).
+- **Claude Code 2.1.285 or later** (run `claude --version`).
+
+## 1. Create a token in KCM
+
+1. In KCM, open **Settings > Users > Service Accounts** and create a service account, for example `claude-code`.
+2. Give it read rights on the clusters to review only, for example the VIEWER role on one environment. Add read rights
+   on Kafka Connect and Schema Registry for the connector and schema checks.
+3. Create a token for it with the **Read only** option and an expiry date. Copy it: it is shown once.
+
+## 2. Install the plugin
+
+In Claude Code:
+
+```
+/plugin marketplace add kcmhub/kcm-claude-plugin
+/plugin install kcm@kcmhub
+```
+
+Claude Code asks for two values:
+
+| Option | Value |
+|---|---|
+| KCM MCP URL (`mcp_url`) | Full URL of the endpoint, for example `https://kcm.example.com/api/v1/mcp` |
+| KCM token (`mcp_token`) | The token, starting with `kcm_sa_`. The input is masked |
+
+Run `/reload-plugins` or restart Claude Code, then check with `/mcp` that `plugin:kcm:kcm` is connected.
+
+To change the values later: `/plugin configure kcm@kcmhub`.
+
+### From a shell, or for automation
+
+`claude plugin install` never asks for the values. Install, then send them on the standard input, so that the token
+stays out of the command line and of the shell history. With the token in the environment variable `KCM_MCP_TOKEN`:
+
+```bash
+claude plugin marketplace add kcmhub/kcm-claude-plugin
+claude plugin install kcm@kcmhub
+printf '{"mcp_url":"https://kcm.example.com/api/v1/mcp","mcp_token":"%s"}' "$KCM_MCP_TOKEN" \
+  | claude plugin configure kcm@kcmhub --values-stdin
+```
+
+## Example prompts
+
+- `/kcm:cluster-review shop-prod-eu`
+- `/kcm:lag-triage fraud-detector on shop-prod-eu`
+- `/kcm:connector-triage` (finds the failed connectors by itself)
+- `/kcm:topic-audit shop-prod-eu payments.*`
+- "Is anything about to lose messages on the production clusters?"
+- "Which topics of shop-prod-eu have a replication factor of 1?"
+
+For a run without interaction:
+
+```bash
+claude -p "/kcm:cluster-review shop-prod-eu" > review.md
+```
+
+## Security
+
+- **Read only, twice.** The MCP server has no tool that writes, and a read-only token refuses writes whatever the rights
+  of its account. Suggested commands are for you to read and run: the skills never claim to have run them.
+- **Rights of the token.** Claude sees exactly what the service account sees in KCM. Give it the least it needs, and
+  one service account per person or use, so that the audit trail stays clear.
+- **What Claude reads.** Cluster, topic, consumer group, connector, schema and configuration metadata become part of
+  your Claude conversation, like any file it reads. Connector error traces may quote fragments of data or of target
+  systems. Check that this fits your data policy.
+- **Where the token is kept.** Claude Code stores it as a sensitive option: in the system keychain where one is
+  supported (macOS), otherwise in `~/.claude/.credentials.json` in your user profile. It is never written in
+  `settings.json` nor in this plugin. Protect that profile, and prefer tokens that expire.
+- **Audit trail.** KCM records each session start (`MCP_SESSION_START`) and each call (`MCP_TOOL_CALL`) with the tool,
+  the cluster and the service account.
+- **Revoke.** Delete the token in Settings > Users > Service Accounts. Calls are refused from then on. Uninstall with
+  `/plugin uninstall kcm@kcmhub`.
+- Use **https**, except for a KCM on your own computer or behind a tunnel.
+
+## Troubleshooting
+
+| Symptom | Cause and correction |
+|---|---|
+| No `kcm` server in `/mcp`, or options reported as not set | Run `/plugin configure kcm@kcmhub`, fill in both values, restart Claude Code |
+| HTTP 401 | Token wrong, expired or revoked. Create a new one and configure it again |
+| HTTP 403 "Origin not allowed" | The request carries a browser `Origin` that KCM does not know, usually because of a proxy or a browser based client. Claude Code sends none. Remove the header in the proxy, or add the origin to `KCM_REDIRECT_ALLOWLIST` on KCM |
+| HTTP 403 "The MCP server is turned off" | An administrator set `mcp.server.enabled` to false: Settings > System > General |
+| HTTP 404, or an HTML page instead of JSON | The URL must end with `/api/v1/mcp` and reach the KCM API, and KCM must be 1.8.0 or later |
+| HTTP 400 "Unsupported MCP protocol version" | Update KCM or Claude Code |
+| Connection refused or timeout | KCM not reachable from this computer: VPN, tunnel, port, certificate |
+| Empty lists, "none visible to this token" | Rights of the service account. An empty list does not prove that nothing exists. Ask a KCM administrator |
+| Connectors or schemas missing only | The account has no right on that Kafka Connect cluster or Schema Registry |
+| No `CONSUMER_STUCK` or `LAG_GROWING` signal ever | They need the lag history: turn metrics on for the cluster in KCM |
+| Audit events refused | Only global ADMIN, AUDITOR and SECURITY_ADMIN accounts read the audit trail |
+
+## License
+
+To be decided before publication.

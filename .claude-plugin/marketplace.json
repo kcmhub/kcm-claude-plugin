@@ -1,0 +1,17 @@
+{
+  "name": "kcmhub",
+  "description": "Claude Code plugins for KCM, the Kafka Cluster Manager",
+  "owner": {
+    "name": "KCM",
+    "url": "https://kcmhub.io"
+  },
+  "plugins": [
+    {
+      "name": "kcm",
+      "source": "./",
+      "description": "Connect Claude Code to your KCM instance (read only) and review Kafka clusters, triage consumer lag and connectors, and audit topics.",
+      "category": "monitoring",
+      "tags": ["kafka", "kcm", "mcp"]
+    }
+  ]
+}

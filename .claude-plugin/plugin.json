@@ -1,0 +1,39 @@
+{
+  "name": "kcm",
+  "displayName": "KCM for Kafka",
+  "version": "1.8.0",
+  "description": "Connect Claude Code to your KCM instance (read only) and review Kafka clusters, triage consumer lag and connectors, and audit topics.",
+  "author": {
+    "name": "KCM",
+    "url": "https://kcmhub.io"
+  },
+  "homepage": "https://kcmhub.io",
+  "repository": "https://github.com/kcmhub/kcm-claude-plugin",
+  "privacyPolicyUrl": "https://kcmhub.io/privacy.html",
+  "license": "LicenseRef-TBD",
+  "keywords": ["kafka", "kcm", "mcp", "consumer-lag", "kafka-connect", "schema-registry", "monitoring"],
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "KCM MCP URL",
+      "description": "Full URL of the MCP endpoint of your KCM instance, for example https://kcm.example.com/api/v1/mcp",
+      "required": true
+    },
+    "mcp_token": {
+      "type": "string",
+      "title": "KCM token",
+      "description": "Read-only service account token (kcm_sa_...) created in KCM, Settings > Users > Service Accounts. Stored as a secret, never in settings.json.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "kcm": {
+      "type": "http",
+      "url": "${user_config.mcp_url}",
+      "headers": {
+        "Authorization": "Bearer ${user_config.mcp_token}"
+      }
+    }
+  }
+}
