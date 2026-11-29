@@ -10,7 +10,7 @@
   "homepage": "https://kcmhub.io",
   "repository": "https://github.com/kcmhub/kcm-claude-plugin",
   "privacyPolicyUrl": "https://kcmhub.io/privacy.html",
-  "license": "LicenseRef-TBD",
+  "license": "Apache-2.0",
   "keywords": ["kafka", "kcm", "mcp", "consumer-lag", "kafka-connect", "schema-registry", "monitoring"],
   "userConfig": {
     "mcp_url": {

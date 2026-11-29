@@ -128,4 +128,4 @@ claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)
 
 ## License
 
-To be decided before publication.
+[Apache License 2.0](LICENSE).
