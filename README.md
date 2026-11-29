@@ -19,7 +19,8 @@ You can also simply ask in your own words: Claude picks the skill that fits.
 
 - **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server.
 - The **MCP server turned on** in KCM (it is by default): Settings > System > General, `mcp.server.enabled`.
-- A **service account token**, read only (see below).
+- A **service account token**, read only (see below). Service accounts come with the Team and Enterprise editions: with
+  the other editions, use a personal token (see below).
 - **Claude Code 2.1.285 or later** (run `claude --version`).
 
 ## 1. Create a token in KCM
@@ -28,6 +29,10 @@ You can also simply ask in your own words: Claude picks the skill that fits.
 2. Give it read rights on the clusters to review only, for example the VIEWER role on one environment. Add read rights
    on Kafka Connect and Schema Registry for the connector and schema checks.
 3. Create a token for it with the **Read only** option and an expiry date. Copy it: it is shown once.
+
+Without service accounts (Community and Starter editions), use a personal token: your name at the top right of KCM,
+**Generate token**. It is tied to your session, so it expires soon and must be configured again, and it carries all your
+rights. The MCP tools stay read only, but the token itself is not: prefer a service account when your edition has them.
 
 ## 2. Install the plugin
 
