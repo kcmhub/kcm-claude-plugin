@@ -61,6 +61,9 @@ printf '{"mcp_url":"https://kcm.example.com/api/v1/mcp","mcp_token":"%s"}' "$KCM
   | claude plugin configure kcm@kcmhub --values-stdin
 ```
 
+On Windows, run this from Git Bash or WSL: Windows PowerShell 5.1 may alter the text it sends to the standard input of a
+program. `/plugin configure kcm@kcmhub` works everywhere.
+
 ## Example prompts
 
 - `/kcm:cluster-review shop-prod-eu`
@@ -74,6 +77,13 @@ For a run without interaction:
 
 ```bash
 claude -p "/kcm:cluster-review shop-prod-eu" > review.md
+```
+
+The skills pre-approve the read-only KCM tools they need. When you ask in your own words, Claude Code asks before it runs
+the skill. Without interaction, allow it on the command line:
+
+```bash
+claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)"
 ```
 
 ## Security
@@ -105,6 +115,7 @@ claude -p "/kcm:cluster-review shop-prod-eu" > review.md
 | HTTP 404, or an HTML page instead of JSON | The URL must end with `/api/v1/mcp` and reach the KCM API, and KCM must be 1.8.0 or later |
 | HTTP 400 "Unsupported MCP protocol version" | Update KCM or Claude Code |
 | Connection refused or timeout | KCM not reachable from this computer: VPN, tunnel, port, certificate |
+| `KCM-CG-HEALTH-BUSY` | KCM runs one consumer group analysis per cluster at a time. Another user or session is running one: try again in a few seconds |
 | Empty lists, "none visible to this token" | Rights of the service account. An empty list does not prove that nothing exists. Ask a KCM administrator |
 | Connectors or schemas missing only | The account has no right on that Kafka Connect cluster or Schema Registry |
 | No `CONSUMER_STUCK` or `LAG_GROWING` signal ever | They need the lag history: turn metrics on for the cluster in KCM |
