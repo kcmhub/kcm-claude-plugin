@@ -54,25 +54,10 @@ Run `/reload-plugins` or restart Claude Code, then check with `/mcp` that `plugi
 
 To change the values later: `/plugin configure kcm@kcmhub`.
 
-### From a shell, or for automation
+### From a shell
 
-`claude plugin install` never asks for the values. Install, then send them from a file, so that the token stays out of
-the command line and of the shell history. Write a file `kcm-values.json` that only you can read:
-
-```json
-{"mcp_url": "https://kcm.example.com/api/v1/mcp", "mcp_token": "YOUR_KCM_TOKEN"}
-```
-
-Then run the commands and delete the file:
-
-```bash
-claude plugin marketplace add kcmhub/kcm-claude-plugin
-claude plugin install kcm@kcmhub
-claude plugin configure kcm@kcmhub --values-stdin < kcm-values.json
-rm kcm-values.json
-```
-
-On Windows, run this from Git Bash or WSL. `/plugin configure kcm@kcmhub` works everywhere.
+`claude plugin install kcm@kcmhub` never asks for the values. Run `/plugin configure kcm@kcmhub` in Claude Code afterwards,
+or see `claude plugin configure --help` for automation.
 
 ## Example prompts
 
@@ -115,9 +100,8 @@ claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)
 - **What Claude reads.** Cluster, topic, consumer group, connector, schema and configuration metadata become part of
   your Claude conversation, like any file it reads. Connector error traces may quote fragments of data or of target
   systems. Check that this fits your data policy.
-- **Where the token is kept.** Claude Code stores it as a sensitive option: in the system keychain where one is
-  supported (macOS), otherwise in `~/.claude/.credentials.json` in your user profile. It is never written in
-  `settings.json` nor in this plugin. Protect that profile, and prefer tokens that expire.
+- **Where the token is kept.** Claude Code stores it as a sensitive option, in the system keychain where one is
+  supported. It is never written in the settings nor in this plugin. Prefer tokens that expire.
 - **Audit trail.** KCM records each session start (`MCP_SESSION_START`) and each call (`MCP_TOOL_CALL`) with the tool,
   the cluster and the service account.
 - **Revoke.** Delete the token in Settings > Users > Service Accounts. Calls are refused from then on. Uninstall with
