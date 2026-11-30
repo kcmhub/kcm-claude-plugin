@@ -56,18 +56,23 @@ To change the values later: `/plugin configure kcm@kcmhub`.
 
 ### From a shell, or for automation
 
-`claude plugin install` never asks for the values. Install, then send them on the standard input, so that the token
-stays out of the command line and of the shell history. With the token in the environment variable `KCM_MCP_TOKEN`:
+`claude plugin install` never asks for the values. Install, then send them from a file, so that the token stays out of
+the command line and of the shell history. Write a file `kcm-values.json` that only you can read:
+
+```json
+{"mcp_url": "https://kcm.example.com/api/v1/mcp", "mcp_token": "YOUR_KCM_TOKEN"}
+```
+
+Then run the commands and delete the file:
 
 ```bash
 claude plugin marketplace add kcmhub/kcm-claude-plugin
 claude plugin install kcm@kcmhub
-printf '{"mcp_url":"https://kcm.example.com/api/v1/mcp","mcp_token":"%s"}' "$KCM_MCP_TOKEN" \
-  | claude plugin configure kcm@kcmhub --values-stdin
+claude plugin configure kcm@kcmhub --values-stdin < kcm-values.json
+rm kcm-values.json
 ```
 
-On Windows, run this from Git Bash or WSL: Windows PowerShell 5.1 may alter the text it sends to the standard input of a
-program. `/plugin configure kcm@kcmhub` works everywhere.
+On Windows, run this from Git Bash or WSL. `/plugin configure kcm@kcmhub` works everywhere.
 
 ## Example prompts
 
@@ -90,6 +95,16 @@ the skill. Without interaction, allow it on the command line:
 ```bash
 claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)"
 ```
+
+## Data sent
+
+- The plugin talks to one server only: the KCM instance whose URL you enter. It sends your KCM token and the tool
+  arguments (cluster, topic, group, connector or subject names, filters). The plugin has no analytics and contacts no
+  server of its publisher.
+- What KCM answers becomes part of your Claude conversation: cluster, topic, consumer group, connector, schema and
+  configuration metadata, connector error traces, and audit events when the account may read them. Never the content of
+  Kafka messages.
+- The plugin runs no script, installs no program and contains no hook.
 
 ## Security
 
