@@ -17,7 +17,7 @@ You can also simply ask in your own words: Claude picks the skill that fits.
 
 ## Prerequisites
 
-- **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server. **KCM 1.9.0 or later** is needed for the forecast of `lag-triage` and for the hygiene findings of `topic-audit` (tool `get_topic_hygiene`). **KCM 1.10.0 or later** is needed for the rebalances in `lag-triage` and `cluster-review` (tool `get_consumer_group_rebalances`). The MCP server of KCM 1.10.0 has fourteen read-only tools, thirteen in 1.9.0, twelve before.
+- **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server. **KCM 1.9.0 or later** is needed for the forecast of `lag-triage` and for the hygiene findings of `topic-audit` (tool `get_topic_hygiene`). **KCM 1.10.0 or later** is needed for the rebalances in `lag-triage` and `cluster-review` (tool `get_consumer_group_rebalances`). The traffic anomalies of `cluster-review` (tool `get_traffic_anomalies`) also need KCM 1.10.0. The MCP server of KCM 1.10.0 has fifteen read-only tools, thirteen in 1.9.0, twelve before.
 - The **MCP server turned on** in KCM (it is by default): Settings > System > General, `mcp.server.enabled`.
 - A **service account token**, read only (see below). Service accounts come with the Team and Enterprise editions: with
   the other editions, use a personal token (see below).
@@ -123,6 +123,8 @@ claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)
 | `KCM-TOPIC-HYGIENE-BUSY` | Same for the topic hygiene analysis (KCM 1.9.0): try again in a few seconds |
 | Tool `get_topic_hygiene` unknown, or no `forecast` in the answers | KCM is older than 1.9.0. The skills then fall back to the other tools, with less detail |
 | Tool `get_consumer_group_rebalances` unknown | KCM is older than 1.10.0. The skills go on without the rebalances |
+| Tool `get_traffic_anomalies` unknown | KCM is older than 1.10.0. `cluster-review` goes on without the traffic anomalies |
+| Traffic anomalies always empty, `observed: false` | Traffic anomalies are looked for only on clusters with metrics enabled, and need at least 3 days of traffic history |
 | Rebalance counts always 0, `observationEnabled: false` | Rebalances are observed only on clusters with metrics enabled: turn metrics on for the cluster in KCM |
 | Empty lists, "none visible to this token" | Rights of the service account. An empty list does not prove that nothing exists. Ask a KCM administrator |
 | Connectors or schemas missing only | The account has no right on that Kafka Connect cluster or Schema Registry |
