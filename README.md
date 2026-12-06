@@ -9,7 +9,7 @@ token allow, no tool changes anything, and no tool returns the content of Kafka 
 | Skill | What it does |
 |---|---|
 | `/kcm:cluster-review [cluster]` | Health review of one cluster: brokers, replication, risky topics, consumer groups, connectors. Prioritized findings with suggested actions |
-| `/kcm:lag-triage [group] [cluster]` | One consumer group: stuck, too slow, growing, stopped, close to losing messages or catching up, with the forecast of the delay and of the time before data loss (KCM 1.9.0), and what to check next |
+| `/kcm:lag-triage [group] [cluster]` | One consumer group: stuck, too slow, growing, stopped, close to losing messages or catching up, with the forecast of the delay and of the time before data loss (KCM 1.9.0), the recent rebalances (KCM 1.10.0), and what to check next |
 | `/kcm:connector-triage [connector] [cluster]` | A failed connector or task: root error, consumer group and topics behind it, likely causes, safe way back |
 | `/kcm:topic-audit [cluster] [prefix]` | Topics of a cluster or prefix: the hygiene findings of KCM (requires KCM 1.9.0), then durability, retention, partitions, schemas, consumers and naming |
 
@@ -17,7 +17,7 @@ You can also simply ask in your own words: Claude picks the skill that fits.
 
 ## Prerequisites
 
-- **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server. **KCM 1.9.0 or later** is needed for the forecast of `lag-triage` and for the hygiene findings of `topic-audit` (tool `get_topic_hygiene`). The MCP server of KCM 1.9.0 has thirteen read-only tools, twelve before.
+- **KCM 1.8.0 or later**, reachable from the computer that runs Claude Code. Every edition has the MCP server. **KCM 1.9.0 or later** is needed for the forecast of `lag-triage` and for the hygiene findings of `topic-audit` (tool `get_topic_hygiene`). **KCM 1.10.0 or later** is needed for the rebalances in `lag-triage` and `cluster-review` (tool `get_consumer_group_rebalances`). The MCP server of KCM 1.10.0 has fourteen read-only tools, thirteen in 1.9.0, twelve before.
 - The **MCP server turned on** in KCM (it is by default): Settings > System > General, `mcp.server.enabled`.
 - A **service account token**, read only (see below). Service accounts come with the Team and Enterprise editions: with
   the other editions, use a personal token (see below).
@@ -122,6 +122,8 @@ claude -p "Why is fraud-detector lagging?" --allowedTools "Skill(kcm:lag-triage)
 | `KCM-CG-HEALTH-BUSY` | KCM runs one consumer group analysis per cluster at a time. Another user or session is running one: try again in a few seconds |
 | `KCM-TOPIC-HYGIENE-BUSY` | Same for the topic hygiene analysis (KCM 1.9.0): try again in a few seconds |
 | Tool `get_topic_hygiene` unknown, or no `forecast` in the answers | KCM is older than 1.9.0. The skills then fall back to the other tools, with less detail |
+| Tool `get_consumer_group_rebalances` unknown | KCM is older than 1.10.0. The skills go on without the rebalances |
+| Rebalance counts always 0, `observationEnabled: false` | Rebalances are observed only on clusters with metrics enabled: turn metrics on for the cluster in KCM |
 | Empty lists, "none visible to this token" | Rights of the service account. An empty list does not prove that nothing exists. Ask a KCM administrator |
 | Connectors or schemas missing only | The account has no right on that Kafka Connect cluster or Schema Registry |
 | No `CONSUMER_STUCK`, `LAG_GROWING`, `WILL_NOT_CATCH_UP` or `DATA_LOSS_RISK` signal ever, and an empty `forecast` | They need the lag history: turn metrics on for the cluster in KCM |
